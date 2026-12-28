@@ -357,6 +357,7 @@ impl MigrationTrait for CreateSearchSchema {
                 VectorMetric::Cosine,
             ))
             .partition_by([Products::OrgId])
+            .allow_scalar_partition()
             .target_segment_count(16)
             .and_where(Expr::col(Products::DeletedAt).is_null());
         manager.create_paradedb_index(products_idx).await?;
