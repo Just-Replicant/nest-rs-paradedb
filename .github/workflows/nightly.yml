@@ -1,0 +1,48 @@
+name: Nightly ParadeDB
+
+on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+jobs:
+  live-paradedb:
+    name: ParadeDB 0.28.3-pg18 (pinned digest) / Rust ${{ matrix.rust-version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        rust-version: ["1.100", "stable"]
+    services:
+      paradedb:
+        image: paradedb/paradedb:0.28.3-pg18@sha256:3a42c1fd3a749636aa5b637f917185dc60e634864675d0d7e49a42a59c0452b3
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d postgres"
+          --health-interval 10s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@${{ matrix.rust-version }}
+      - uses: Swatinem/rust-cache@v2
+      - name: Verify pinned ParadeDB image digest
+        run: docker image inspect paradedb/paradedb:0.28.3-pg18@sha256:3a42c1fd3a749636aa5b637f917185dc60e634864675d0d7e49a42a59c0452b3 --format '{{index .RepoDigests 0}}'
+      - name: Run unit and doc tests
+        run: |
+          cargo test --all-features
+          cargo test --doc --all-features
+      - name: Run live ParadeDB tests
+        env:
+          DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
+        run: cargo test --all-features -- --ignored --nocapture

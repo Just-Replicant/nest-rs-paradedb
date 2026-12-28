@@ -1,0 +1,163 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+jobs:
+  fmt:
+    name: rustfmt
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@1.100
+        with:
+          components: rustfmt
+      - run: cargo fmt --all -- --check
+
+  clippy:
+    name: clippy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@1.100
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy --all-targets --all-features -- -D warnings
+
+  doc:
+    name: rustdoc
+    runs-on: ubuntu-latest
+    env:
+      RUSTDOCFLAGS: -D warnings
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@1.100
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo doc --no-deps --all-features
+
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@1.100
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --all-features
+      - run: cargo test --doc --all-features
+
+  ambient-seam:
+    name: ambient seam compile-check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@1.100
+      - uses: Swatinem/rust-cache@v2
+      - name: Verify NestRS 7.0.16 __private seams compile and pass
+        run: cargo test --test ambient_seams --all-features
+
+  feature-powerset:
+    name: feature powerset
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@1.100
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@cargo-hack
+      - run: cargo hack check --feature-powerset --depth 2
+
+  deny:
+    name: cargo-deny
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@1.100
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check
+
+  lockfile-registry-only:
+    name: crates.io lockfile check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Ensure core ParadeDB crates resolve from crates.io only
+        run: |
+          python3 - <<'PY'
+          import sys, tomllib
+          with open("Cargo.lock", "rb") as f:
+              lock = tomllib.load(f)
+          watched = {"sea-orm-paradedb", "sea-query-paradedb", "sea-orm-paradedb-macros"}
+          expected = "registry+https://github.com/rust-lang/crates.io-index"
+          found = set()
+          for pkg in lock.get("package", []):
+              name = pkg.get("name")
+              if name in watched:
+                  found.add(name)
+                  src = pkg.get("source")
+                  if src != expected:
+                      print(f"ERROR: {name} resolves to {src!r}, expected crates.io registry", file=sys.stderr)
+                      sys.exit(1)
+          missing = {"sea-orm-paradedb", "sea-query-paradedb"} - found
+          if missing:
+              print(f"ERROR: missing expected packages in Cargo.lock: {sorted(missing)}", file=sys.stderr)
+              sys.exit(1)
+          print(f"Verified crates.io registry sources for: {sorted(found)}")
+          PY
+
+  msrv:
+    name: MSRV 1.100
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@1.100
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo check --locked --all-targets --all-features
+
+  publish-dry-run:
+    name: publish dry-run
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@1.100
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo publish --dry-run --locked
+
+  live-paradedb:
+    name: live ParadeDB (PG 18)
+    runs-on: ubuntu-latest
+    services:
+      paradedb:
+        image: paradedb/paradedb:0.28.3-pg18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d postgres"
+          --health-interval 10s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@1.100
+      - uses: Swatinem/rust-cache@v2
+      - name: Record ParadeDB image digest
+        run: docker image inspect paradedb/paradedb:0.28.3-pg18 --format '{{index .RepoDigests 0}}'
+      - name: Run live ParadeDB tests
+        env:
+          DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
+        run: cargo test --all-features -- --ignored --nocapture
