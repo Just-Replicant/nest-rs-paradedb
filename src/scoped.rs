@@ -483,13 +483,10 @@ where
         if let Some(mlt) = mlt_ref {
             let visible = Self::reference_row_visible(db, mlt, &scope_expr, &tenant_expr).await?;
             if !visible {
-                return Ok(SearchPage {
-                    hits: Vec::new(),
-                    facets: Vec::new(),
-                    has_more: false,
-                    limit: u32::try_from(page_limit).unwrap_or(100),
-                    offset: u32::try_from(page_offset).unwrap_or(1000),
-                });
+                return Ok(SearchPage::empty(
+                    u32::try_from(page_limit).unwrap_or(100),
+                    u32::try_from(page_offset).unwrap_or(1000),
+                ));
             }
         }
 

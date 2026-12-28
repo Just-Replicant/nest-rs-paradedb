@@ -1,6 +1,7 @@
 //! Shared wire DTOs for HTTP and GraphQL ParadeDB search endpoints.
 
 use nest_rs_core::{input, output};
+use sea_orm_paradedb::diagnostics::VerifyCheckResult;
 use uuid::Uuid;
 
 /// Maximum vector embedding dimensions accepted on wire DTOs.
@@ -88,6 +89,18 @@ pub struct SimilarQuery {
     pub offset: Option<u32>,
 }
 
+impl SimilarQuery {
+    /// Combines an HTTP path `id` and [`PageQuery`] into a complete [`SimilarQuery`].
+    #[must_use]
+    pub fn from_path_and_page(id: Uuid, page: PageQuery) -> Self {
+        Self {
+            id,
+            limit: page.limit,
+            offset: page.offset,
+        }
+    }
+}
+
 /// One wire search hit wrapping an `Exposed::Wire` item.
 ///
 /// `score` is omitted from JSON serialization when `None` (the default on
@@ -144,7 +157,22 @@ pub struct SearchPage<T> {
     pub offset: u32,
 }
 
+impl<T> SearchPage<T> {
+    /// Constructs an empty [`SearchPage`] with the given `limit` and `offset`.
+    #[must_use]
+    pub fn empty(limit: u32, offset: u32) -> Self {
+        Self {
+            hits: Vec::new(),
+            facets: Vec::new(),
+            has_more: false,
+            limit,
+            offset,
+        }
+    }
+}
+
 /// Single integrity check entry returned by `pdb.verify_index`.
+#[cfg_attr(feature = "graphql", derive(async_graphql::SimpleObject))]
 #[output]
 #[derive(Debug, PartialEq, Eq)]
 pub struct VerifyCheck {
@@ -156,7 +184,18 @@ pub struct VerifyCheck {
     pub details: Option<String>,
 }
 
+impl From<VerifyCheckResult> for VerifyCheck {
+    fn from(row: VerifyCheckResult) -> Self {
+        Self {
+            check_name: row.check_name,
+            passed: row.passed,
+            details: row.details,
+        }
+    }
+}
+
 /// Operator report returned by an authorized `pdb.verify_index` route.
+#[cfg_attr(feature = "graphql", derive(async_graphql::SimpleObject))]
 #[output]
 #[derive(Debug, PartialEq, Eq)]
 pub struct VerifyIndexReport {
@@ -166,249 +205,20 @@ pub struct VerifyIndexReport {
     pub checks: Vec<VerifyCheck>,
 }
 
-#[cfg(feature = "graphql")]
-mod graphql_generic_outputs {
-    use std::borrow::Cow;
-
-    use async_graphql::indexmap::IndexMap;
-    use async_graphql::parser::types::Field;
-    use async_graphql::registry::{Deprecation, MetaField, MetaType, MetaTypeId, Registry};
-    use async_graphql::{
-        ContainerType, Context, ContextSelectionSet, ObjectType, OutputType, Positioned,
-        ServerResult, Value,
-    };
-
-    use super::{FacetResult, SearchHit, SearchPage};
-
-    fn meta_field(name: &str, description: &str, ty: String) -> MetaField {
-        MetaField {
-            name: name.to_owned(),
-            description: Some(description.to_owned()),
-            args: IndexMap::new(),
-            ty,
-            deprecation: Deprecation::NoDeprecated,
-            cache_control: Default::default(),
-            external: false,
-            requires: None,
-            provides: None,
-            visible: None,
-            shareable: false,
-            inaccessible: false,
-            tags: Vec::new(),
-            override_from: None,
-            compute_complexity: None,
-            directive_invocations: Vec::new(),
-            requires_scopes: Vec::new(),
+impl VerifyIndexReport {
+    /// Maps raw `sea_orm_paradedb::diagnostics::VerifyCheckResult` rows into a
+    /// serializable [`VerifyIndexReport`].
+    #[must_use]
+    pub fn from_results(index: impl Into<String>, rows: Vec<VerifyCheckResult>) -> Self {
+        Self {
+            index: index.into(),
+            checks: rows.into_iter().map(VerifyCheck::from).collect(),
         }
     }
 
-    impl<T: OutputType> ContainerType for SearchHit<T> {
-        async fn resolve_field(&self, ctx: &Context<'_>) -> ServerResult<Option<Value>> {
-            match ctx.item.node.name.node.as_str() {
-                "item" => {
-                    let ctx_obj = ctx.with_selection_set(&ctx.item.node.selection_set);
-                    OutputType::resolve(&self.item, &ctx_obj, ctx.item)
-                        .await
-                        .map(Some)
-                }
-                "snippet" => {
-                    let ctx_obj = ctx.with_selection_set(&ctx.item.node.selection_set);
-                    OutputType::resolve(&self.snippet, &ctx_obj, ctx.item)
-                        .await
-                        .map(Some)
-                }
-                "score" => {
-                    let ctx_obj = ctx.with_selection_set(&ctx.item.node.selection_set);
-                    OutputType::resolve(&self.score, &ctx_obj, ctx.item)
-                        .await
-                        .map(Some)
-                }
-                _ => Ok(None),
-            }
-        }
-    }
-
-    impl<T: OutputType> ObjectType for SearchHit<T> {}
-
-    impl<T: OutputType> OutputType for SearchHit<T> {
-        fn type_name() -> Cow<'static, str> {
-            Cow::Owned(format!("{}SearchHit", T::type_name()))
-        }
-
-        fn create_type_info(registry: &mut Registry) -> String {
-            let name = Self::type_name().into_owned();
-            registry.create_output_type::<Self, _>(MetaTypeId::Object, |registry| {
-                let mut fields = IndexMap::new();
-                fields.insert(
-                    "item".to_owned(),
-                    meta_field(
-                        "item",
-                        "Wire item mapped from Exposed::Wire.",
-                        T::create_type_info(registry),
-                    ),
-                );
-                fields.insert(
-                    "snippet".to_owned(),
-                    meta_field(
-                        "snippet",
-                        "Optional HTML-escaped snippet.",
-                        <Option<String> as OutputType>::create_type_info(registry),
-                    ),
-                );
-                fields.insert(
-                    "score".to_owned(),
-                    meta_field(
-                        "score",
-                        "Optional BM25 score (tenant-private indexes only).",
-                        <Option<f32> as OutputType>::create_type_info(registry),
-                    ),
-                );
-                MetaType::Object {
-                    name: name.clone(),
-                    description: Some("One wire search hit.".to_owned()),
-                    fields,
-                    cache_control: Default::default(),
-                    extends: false,
-                    shareable: false,
-                    resolvable: true,
-                    keys: None,
-                    visible: None,
-                    inaccessible: false,
-                    tags: Vec::new(),
-                    is_subscription: false,
-                    rust_typename: Some(std::any::type_name::<Self>()),
-                    directive_invocations: Vec::new(),
-                    interface_object: false,
-                    requires_scopes: Vec::new(),
-                }
-            })
-        }
-
-        async fn resolve(
-            &self,
-            ctx: &ContextSelectionSet<'_>,
-            _field: &Positioned<Field>,
-        ) -> ServerResult<Value> {
-            async_graphql::resolver_utils::resolve_container(ctx, self).await
-        }
-    }
-
-    impl<T: OutputType> ContainerType for SearchPage<T> {
-        async fn resolve_field(&self, ctx: &Context<'_>) -> ServerResult<Option<Value>> {
-            match ctx.item.node.name.node.as_str() {
-                "hits" => {
-                    let ctx_obj = ctx.with_selection_set(&ctx.item.node.selection_set);
-                    OutputType::resolve(&self.hits, &ctx_obj, ctx.item)
-                        .await
-                        .map(Some)
-                }
-                "facets" => {
-                    let ctx_obj = ctx.with_selection_set(&ctx.item.node.selection_set);
-                    OutputType::resolve(&self.facets, &ctx_obj, ctx.item)
-                        .await
-                        .map(Some)
-                }
-                "hasMore" => {
-                    let ctx_obj = ctx.with_selection_set(&ctx.item.node.selection_set);
-                    OutputType::resolve(&self.has_more, &ctx_obj, ctx.item)
-                        .await
-                        .map(Some)
-                }
-                "limit" => {
-                    let ctx_obj = ctx.with_selection_set(&ctx.item.node.selection_set);
-                    OutputType::resolve(&self.limit, &ctx_obj, ctx.item)
-                        .await
-                        .map(Some)
-                }
-                "offset" => {
-                    let ctx_obj = ctx.with_selection_set(&ctx.item.node.selection_set);
-                    OutputType::resolve(&self.offset, &ctx_obj, ctx.item)
-                        .await
-                        .map(Some)
-                }
-                _ => Ok(None),
-            }
-        }
-    }
-
-    impl<T: OutputType> ObjectType for SearchPage<T> {}
-
-    impl<T: OutputType> OutputType for SearchPage<T> {
-        fn type_name() -> Cow<'static, str> {
-            Cow::Owned(format!("{}SearchPage", T::type_name()))
-        }
-
-        fn create_type_info(registry: &mut Registry) -> String {
-            let name = Self::type_name().into_owned();
-            registry.create_output_type::<Self, _>(MetaTypeId::Object, |registry| {
-                let mut fields = IndexMap::new();
-                fields.insert(
-                    "hits".to_owned(),
-                    meta_field(
-                        "hits",
-                        "Wire hits for the requested page.",
-                        <Vec<SearchHit<T>> as OutputType>::create_type_info(registry),
-                    ),
-                );
-                fields.insert(
-                    "facets".to_owned(),
-                    meta_field(
-                        "facets",
-                        "Tenant-scoped terms facets.",
-                        <Vec<FacetResult> as OutputType>::create_type_info(registry),
-                    ),
-                );
-                fields.insert(
-                    "hasMore".to_owned(),
-                    meta_field(
-                        "hasMore",
-                        "Whether an extra hit existed beyond offset + limit.",
-                        <bool as OutputType>::create_type_info(registry),
-                    ),
-                );
-                fields.insert(
-                    "limit".to_owned(),
-                    meta_field(
-                        "limit",
-                        "Clamped page size (1..=100).",
-                        <u32 as OutputType>::create_type_info(registry),
-                    ),
-                );
-                fields.insert(
-                    "offset".to_owned(),
-                    meta_field(
-                        "offset",
-                        "Capped offset (0..=1000).",
-                        <u32 as OutputType>::create_type_info(registry),
-                    ),
-                );
-                MetaType::Object {
-                    name: name.clone(),
-                    description: Some("Paginated wire search response.".to_owned()),
-                    fields,
-                    cache_control: Default::default(),
-                    extends: false,
-                    shareable: false,
-                    resolvable: true,
-                    keys: None,
-                    visible: None,
-                    inaccessible: false,
-                    tags: Vec::new(),
-                    is_subscription: false,
-                    rust_typename: Some(std::any::type_name::<Self>()),
-                    directive_invocations: Vec::new(),
-                    interface_object: false,
-                    requires_scopes: Vec::new(),
-                }
-            })
-        }
-
-        async fn resolve(
-            &self,
-            ctx: &ContextSelectionSet<'_>,
-            _field: &Positioned<Field>,
-        ) -> ServerResult<Value> {
-            async_graphql::resolver_utils::resolve_container(ctx, self).await
-        }
+    /// Returns `true` when every reported integrity check passed.
+    #[must_use]
+    pub fn all_passed(&self) -> bool {
+        self.checks.iter().all(|c| c.passed)
     }
 }

@@ -15,6 +15,12 @@
 //! - **ParadeDB target:** PostgreSQL 18 with `pg_search` `0.28.3` (floor
 //!   `0.28.1`).
 //!
+//! # Feature Flags
+//!
+//! - `http` (default): enables NestRS HTTP integration.
+//! - `graphql`: enables `async_graphql` `InputObject` / `SimpleObject` /
+//!   `OutputType` implementations for shared search DTOs.
+//!
 //! # Core Crate Re-export
 //!
 //! ```rust
@@ -35,6 +41,9 @@ pub(crate) mod ambient;
 pub mod dto;
 pub mod error;
 pub mod facets;
+#[cfg(feature = "graphql")]
+#[cfg_attr(docsrs, doc(cfg(feature = "graphql")))]
+pub mod graphql;
 pub mod path_a;
 pub mod scoped;
 pub mod snippet;
