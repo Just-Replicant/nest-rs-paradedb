@@ -35,10 +35,14 @@ pub(crate) mod ambient;
 pub mod dto;
 pub mod error;
 pub mod facets;
+pub mod path_a;
+pub mod scoped;
 pub mod snippet;
 pub mod tenant;
 
 pub use crate::error::SearchError;
+pub use crate::path_a::RepoParadeDbExt;
+pub use crate::scoped::{DEFAULT_HYBRID_BRANCH_LIMIT, ScopedSearch};
 pub use crate::tenant::{
     SearchTenant, SearchVector, SearchableColumn, SearchableFacet, TenantPrivateScores,
 };
