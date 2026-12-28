@@ -32,6 +32,9 @@
 pub use sea_orm_paradedb;
 
 pub(crate) mod ambient;
+pub mod error;
+
+pub use crate::error::SearchError;
 
 /// Verified NestRS 7.0.16 crate-private seam helpers exposed solely for
 /// compile-check and seam-verification integration tests.
