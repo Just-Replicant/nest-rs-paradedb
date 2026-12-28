@@ -42,7 +42,10 @@ jobs:
         run: |
           cargo test --all-features
           cargo test --doc --all-features
+          cargo test --manifest-path examples/products-search/Cargo.toml
       - name: Run live ParadeDB tests
         env:
           DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
-        run: cargo test --all-features -- --ignored --nocapture
+        run: |
+          cargo test --all-features -- --ignored --nocapture
+          cargo test --manifest-path examples/products-search/Cargo.toml -- --ignored --nocapture

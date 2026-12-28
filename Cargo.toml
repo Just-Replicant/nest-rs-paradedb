@@ -16,6 +16,7 @@ exclude = [
   ".github/",
   "deny.toml",
   "docs/",
+  "examples/",
   "release-plz.toml",
   "rust-toolchain.toml",
 ]
