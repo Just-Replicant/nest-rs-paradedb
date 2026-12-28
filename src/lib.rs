@@ -2,8 +2,8 @@
 //! unit of work.
 //!
 //! `nest-rs-paradedb` bridges [`sea_orm_paradedb`] with NestRS's `Repo`,
-//! `Exposed::Wire`, `#[authorize]`, GraphQL resolvers, health indicators, and
-//! ambient unit-of-work executor.
+//! `Exposed::Wire`, `#[authorize]`, GraphQL resolvers, health indicators,
+//! operator verification routes, and ambient unit-of-work executor.
 //!
 //! # NestRS Lockstep & Security Posture
 //!
@@ -49,6 +49,7 @@ pub mod graphql;
 #[cfg(feature = "health")]
 #[cfg_attr(docsrs, doc(cfg(feature = "health")))]
 pub mod health;
+pub mod operator;
 pub mod path_a;
 pub mod scoped;
 pub mod snippet;
@@ -58,6 +59,7 @@ pub use crate::error::SearchError;
 #[cfg(feature = "health")]
 #[cfg_attr(docsrs, doc(cfg(feature = "health")))]
 pub use crate::health::ParadeDbHealth;
+pub use crate::operator::verify_index_report;
 pub use crate::path_a::RepoParadeDbExt;
 pub use crate::scoped::{DEFAULT_HYBRID_BRANCH_LIMIT, ScopedSearch};
 pub use crate::tenant::{
