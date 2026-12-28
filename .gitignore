@@ -7,6 +7,4 @@ target/
 .cargo/config.toml
 
 # Lockfiles
-# Cargo.lock is committed so CI, cargo deny, and cargo publish --locked stay reproducible.
 *.lock
-!Cargo.lock
