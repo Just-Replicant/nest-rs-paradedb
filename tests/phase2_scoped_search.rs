@@ -8,9 +8,6 @@ use std::sync::Arc;
 use nest_rs_authz::{__private::install_ability, AbilityBuilder, Action};
 use nest_rs_core::AmbientValue;
 use nest_rs_paradedb::dto::SearchHit;
-use nest_rs_paradedb::sea_orm_paradedb::indexing::VectorMetric;
-use nest_rs_paradedb::sea_orm_paradedb::prelude::*;
-use nest_rs_paradedb::sea_orm_paradedb::search::SnippetOptions;
 use nest_rs_paradedb::{
     RepoParadeDbExt, ScopedSearch, SearchError, SearchTenant, SearchVector, SearchableColumn,
     SearchableFacet, TenantPrivateScores,
@@ -20,6 +17,9 @@ use nest_rs_seaorm::sea_orm::sea_query::{
 };
 use nest_rs_seaorm::sea_orm::{ColumnTrait, EntityTrait};
 use nest_rs_seaorm::{Repo, ServiceError, expose, scope_for};
+use sea_orm_paradedb::indexing::VectorMetric;
+use sea_orm_paradedb::prelude::*;
+use sea_orm_paradedb::search::SnippetOptions;
 use uuid::Uuid;
 
 // ---------------------------------------------------------------------------

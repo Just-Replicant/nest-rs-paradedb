@@ -26,16 +26,6 @@ use nest_rs_paradedb::dto::{
     HybridQuery, NearestQuery, PageQuery, SearchPage, SearchQuery, SimilarQuery, VerifyIndexReport,
 };
 use nest_rs_paradedb::facets::parse_terms_facet;
-use nest_rs_paradedb::sea_orm_paradedb::diagnostics;
-use nest_rs_paradedb::sea_orm_paradedb::indexing::{
-    ParadeDbField, ParadeDbIndex, VectorField, VectorMetric,
-};
-use nest_rs_paradedb::sea_orm_paradedb::migration::{
-    ParadeDbSchemaManagerExt, ensure_pg_search_ready,
-};
-use nest_rs_paradedb::sea_orm_paradedb::prelude::*;
-use nest_rs_paradedb::sea_orm_paradedb::search::SnippetOptions;
-use nest_rs_paradedb::sea_orm_paradedb::tokenizer::{LiteralOptions, SimpleOptions, Tokenizer};
 use nest_rs_paradedb::{
     DEFAULT_HYBRID_BRANCH_LIMIT, ParadeDbHealth, RepoParadeDbExt, ScopedSearch, SearchError,
     SearchTenant, SearchVector, SearchableColumn, SearchableFacet, TenantPrivateScores,
@@ -51,6 +41,12 @@ use nest_rs_seaorm::{
 use nest_rs_testing::{EphemeralDatabase, TestApp};
 use sea_orm_migration::prelude::DeriveIden;
 use sea_orm_migration::{MigrationName, MigrationTrait, MigratorTrait, SchemaManager};
+use sea_orm_paradedb::diagnostics;
+use sea_orm_paradedb::indexing::{ParadeDbField, ParadeDbIndex, VectorField, VectorMetric};
+use sea_orm_paradedb::migration::{ParadeDbSchemaManagerExt, ensure_pg_search_ready};
+use sea_orm_paradedb::prelude::*;
+use sea_orm_paradedb::search::SnippetOptions;
+use sea_orm_paradedb::tokenizer::{LiteralOptions, SimpleOptions, Tokenizer};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 

@@ -16,9 +16,6 @@ use nest_rs_paradedb::dto::{
     FacetBucket, FacetResult, HybridQuery, NearestQuery, PageQuery, SearchHit, SearchPage,
     SearchQuery, SimilarQuery, VerifyIndexReport,
 };
-use nest_rs_paradedb::sea_orm_paradedb::diagnostics::VerifyCheckResult;
-use nest_rs_paradedb::sea_orm_paradedb::indexing::VectorMetric;
-use nest_rs_paradedb::sea_orm_paradedb::search::SnippetOptions;
 use nest_rs_paradedb::snippet::{sanitize_snippet, validate_snippet_options};
 use nest_rs_paradedb::{
     ParadeDbHealth, SearchError, SearchTenant, SearchVector, SearchableColumn, SearchableFacet,
@@ -27,6 +24,9 @@ use nest_rs_seaorm::sea_orm::sea_query::Value;
 use nest_rs_seaorm::sea_orm::{DatabaseConnection, EntityTrait};
 use nest_rs_seaorm::{ServiceError, clamp_page_size, expose};
 use nest_rs_testing::TestApp;
+use sea_orm_paradedb::diagnostics::VerifyCheckResult;
+use sea_orm_paradedb::indexing::VectorMetric;
+use sea_orm_paradedb::search::SnippetOptions;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
