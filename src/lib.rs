@@ -20,6 +20,8 @@
 //! - `http` (default): enables NestRS HTTP integration.
 //! - `graphql`: enables `async_graphql` `InputObject` / `SimpleObject` /
 //!   `OutputType` implementations for shared search DTOs.
+//! - `health`: enables [`ParadeDbHealth`] readiness and startup indicators on
+//!   `pdb.version_info()`.
 //!
 //! # Core Crate Re-export
 //!
@@ -44,12 +46,18 @@ pub mod facets;
 #[cfg(feature = "graphql")]
 #[cfg_attr(docsrs, doc(cfg(feature = "graphql")))]
 pub mod graphql;
+#[cfg(feature = "health")]
+#[cfg_attr(docsrs, doc(cfg(feature = "health")))]
+pub mod health;
 pub mod path_a;
 pub mod scoped;
 pub mod snippet;
 pub mod tenant;
 
 pub use crate::error::SearchError;
+#[cfg(feature = "health")]
+#[cfg_attr(docsrs, doc(cfg(feature = "health")))]
+pub use crate::health::ParadeDbHealth;
 pub use crate::path_a::RepoParadeDbExt;
 pub use crate::scoped::{DEFAULT_HYBRID_BRANCH_LIMIT, ScopedSearch};
 pub use crate::tenant::{
