@@ -1,0 +1,7 @@
+# Copy this file to .cargo/config.toml for local development against a sibling
+# sea-orm-paradedb checkout. Keep .cargo/config.toml untracked so Cargo.lock and
+# published manifests always resolve crates.io versions only.
+[patch.crates-io]
+sea-orm-paradedb = { path = "../sea-orm-paradedb/crates/sea-orm-paradedb" }
+sea-query-paradedb = { path = "../sea-orm-paradedb/crates/sea-query-paradedb" }
+sea-orm-paradedb-macros = { path = "../sea-orm-paradedb/crates/sea-orm-paradedb-macros" }

@@ -1,0 +1,15 @@
+[workspace]
+changelog_update = true
+dependencies_update = false
+git_release_enable = true
+git_tag_enable = true
+git_tag_name = "{{ package }}-v{{ version }}"
+publish = true
+publish_timeout = "15m"
+release_always = false
+semver_check = true
+semver_check_features = [[], ["default"], ["http", "graphql", "health"]]
+
+[[package]]
+name = "nest-rs-paradedb"
+changelog_path = "CHANGELOG.md"

@@ -1,0 +1,12 @@
+/target
+**/*.rs.bk
+*.pdb
+.DS_Store
+
+# Local core-crate path overrides (copy .cargo/config.toml.local.example -> .cargo/config.toml)
+.cargo/config.toml
+
+# Lockfiles
+# Cargo.lock is committed so CI, cargo deny, and cargo publish --locked stay reproducible.
+*.lock
+!Cargo.lock
