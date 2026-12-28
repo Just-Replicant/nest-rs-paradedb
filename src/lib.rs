@@ -32,9 +32,16 @@
 pub use sea_orm_paradedb;
 
 pub(crate) mod ambient;
+pub mod dto;
 pub mod error;
+pub mod facets;
+pub mod snippet;
+pub mod tenant;
 
 pub use crate::error::SearchError;
+pub use crate::tenant::{
+    SearchTenant, SearchVector, SearchableColumn, SearchableFacet, TenantPrivateScores,
+};
 
 /// Verified NestRS 7.0.16 crate-private seam helpers exposed solely for
 /// compile-check and seam-verification integration tests.

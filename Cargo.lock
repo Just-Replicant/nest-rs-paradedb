@@ -2354,6 +2354,7 @@ dependencies = [
  "async-graphql",
  "nest-rs-authz",
  "nest-rs-core",
+ "nest-rs-database",
  "nest-rs-graphql",
  "nest-rs-health",
  "nest-rs-http",

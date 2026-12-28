@@ -46,6 +46,7 @@ sqlx = { version = "0.9", default-features = false, features = [
   "tls-rustls-aws-lc-rs",
 ] }
 nest-rs-core = "=7.0.16"
+nest-rs-database = "=7.0.16"
 nest-rs-seaorm = { version = "=7.0.16", features = ["http"] }
 nest-rs-authz = "=7.0.16"
 nest-rs-http = { version = "=7.0.16", optional = true }
