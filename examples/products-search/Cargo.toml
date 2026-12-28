@@ -1,0 +1,59 @@
+[package]
+name = "products-search"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+publish = false
+description = "Complete runnable NestRS 7.0.16 + ParadeDB example app for nest-rs-paradedb"
+
+[workspace]
+
+[dependencies]
+nest-rs = { version = "=7.0.16", features = [
+  "seaorm",
+  "http",
+  "authn",
+  "authz",
+  "health",
+  "graphql",
+] }
+nest-rs-paradedb = { path = "../..", features = ["http", "graphql", "health"] }
+sea-orm-paradedb = { version = "0.2", default-features = false, features = [
+  "migration",
+  "runtime",
+  "vector",
+] }
+sea-orm = { version = "2.0", default-features = false, features = [
+  "sqlx-postgres",
+  "runtime-tokio",
+  "macros",
+  "with-uuid",
+  "with-chrono",
+  "with-json",
+  "postgres-array",
+  "postgres-vector",
+] }
+sea-orm-migration = "2.0"
+sqlx = { version = "0.9", default-features = false, features = [
+  "runtime-tokio",
+  "postgres",
+  "tls-rustls-aws-lc-rs",
+] }
+anyhow = "1"
+async-trait = "0.1"
+pgvector = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+uuid = { version = "1", features = ["serde", "v7"] }
+
+[dev-dependencies]
+nest-rs-testing = { version = "=7.0.16", features = [
+  "http",
+  "orm",
+  "authn",
+  "authz",
+  "database",
+  "graphql",
+] }
