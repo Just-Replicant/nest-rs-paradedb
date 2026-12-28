@@ -60,6 +60,9 @@ thiserror = "2"
 uuid = { version = "1", features = ["serde", "v7"] }
 
 [dev-dependencies]
+async-trait = "0.1"
+nest-rs-authn = "=7.0.16"
+nest-rs-guards = "=7.0.16"
 nest-rs-testing = { version = "=7.0.16", features = [
   "http",
   "orm",
@@ -68,6 +71,8 @@ nest-rs-testing = { version = "=7.0.16", features = [
   "database",
   "graphql",
 ] }
+pgvector = "0.4"
+sea-orm-migration = "2.0"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
 [features]

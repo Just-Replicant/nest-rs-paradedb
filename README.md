@@ -2,7 +2,7 @@
 
 NestRS 7.0.16 companion crate for [ParadeDB](https://www.paradedb.com/) search on the ambient SeaORM unit of work, built on [`sea-orm-paradedb`](https://crates.io/crates/sea-orm-paradedb).
 
-> **Status:** Phase 2 complete (Path A `RepoParadeDbExt`, Path B `ScopedSearch` builder with lexical/snippets/facets/MLT/vector/hybrid RRF, tenant & job isolation, containment & custom-SQL refusal, wire DTOs with optional GraphQL support). Phases 3–4 add HTTP/GraphQL/health/operator routes, live ParadeDB tests, and the 0.1.0 release.
+> **Status:** Phase 3 complete (Path A `RepoParadeDbExt`, Path B `ScopedSearch`, shared HTTP/GraphQL DTOs & `graphql` module, `ParadeDbHealth` readiness/startup indicators on `pdb.version_info()`, `verify_index_report` operator helper, `nest-rs-testing` HTTP/GraphQL/health/operator suite, and live ParadeDB PG 18 integration tests). Phase 4 adds the standalone example app and the 0.1.0 crates.io release.
 
 ## Alignment & Requirements
 
