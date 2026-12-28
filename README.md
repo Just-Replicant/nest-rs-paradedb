@@ -22,10 +22,10 @@ In a NestRS `7.0.16` application using the `nest-rs` umbrella crate:
 
 ```toml
 [dependencies]
-nest-rs = { version = "=7.0.16", features = ["seaorm", "http", "authn", "authz", "health", "graphql"] }
+nest-rs = { version = "7", features = ["seaorm", "http", "authn", "authz", "health", "graphql"] }
 nest-rs-paradedb = { version = "0.1", features = ["http", "graphql", "health"] }
 sea-orm-paradedb = { version = "0.2", default-features = false, features = ["migration", "runtime", "vector"] }
-sea-orm = { version = "2.0", default-features = false, features = ["sqlx-postgres", "runtime-tokio", "macros", "with-uuid", "with-chrono", "with-json", "postgres-array", "postgres-vector"] }
+sea-orm = { version = "2", default-features = false, features = ["sqlx-postgres", "runtime-tokio", "macros", "with-uuid", "with-chrono", "with-json", "postgres-array", "postgres-vector"] }
 sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "postgres", "tls-rustls-aws-lc-rs"] }
 ```
 
@@ -34,7 +34,7 @@ sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio",
 | Feature | Default | Description |
 | --- | --- | --- |
 | `http` | Yes | Enables NestRS HTTP integration (`nest-rs-seaorm/http`, `nest-rs-http`). |
-| `graphql` | No | Enables GraphQL `InputObject` / `SimpleObject` / `OutputType` implementations (`nest-rs-graphql`, `async-graphql = "=7.2"`). |
+| `graphql` | No | Enables GraphQL `InputObject` / `SimpleObject` / `OutputType` implementations (`nest-rs-graphql`, `async-graphql = "7"`). |
 | `health` | No | Enables `ParadeDbHealth` readiness and startup health indicators on `pdb.version_info()` (`nest-rs-health`, `anyhow`). |
 
 ### TLS & MSRV Posture
@@ -164,7 +164,7 @@ On every NestRS version bump, re-check `src/ambient.rs` and the `ambient_seams` 
 
 ## Local Development Against a Sibling `sea-orm-paradedb` Checkout
 
-The committed `Cargo.toml` and `Cargo.lock` always resolve `sea-orm-paradedb` and `sea-query-paradedb` from crates.io (enforced in CI). To iterate against a local sibling checkout at `../sea-orm-paradedb`, copy the untracked Cargo config template:
+The committed `Cargo.toml` always resolves `sea-orm-paradedb` and `sea-query-paradedb` from crates.io (enforced in CI). To iterate against a local sibling checkout at `../sea-orm-paradedb`, copy the untracked Cargo config template:
 
 ```bash
 cp .cargo/config.toml.local.example .cargo/config.toml
@@ -182,7 +182,7 @@ cargo test --all-features
 cargo test --doc --all-features
 cargo hack check --feature-powerset --depth 2
 cargo deny check
-cargo publish --dry-run --locked
+cargo publish --dry-run
 
 # Standalone example app
 cargo fmt --manifest-path examples/products-search/Cargo.toml -- --check
@@ -192,8 +192,8 @@ cargo test --manifest-path examples/products-search/Cargo.toml
 
 ## Publishing & Release Flow
 
-1. Confirm `sea-orm-paradedb` `0.2.x` is published on crates.io and `cargo publish --dry-run --locked` passes.
-2. Perform the first **manual** crates.io publish of `nest-rs-paradedb` `0.1.0` (`cargo publish --locked`).
+1. Confirm `sea-orm-paradedb` `0.2.x` is published on crates.io and `cargo publish --dry-run` passes.
+2. Perform the first **manual** crates.io publish of `nest-rs-paradedb` `0.1.0` (`cargo publish`).
 3. Confirm docs.rs builds `nest-rs-paradedb` `0.1.0` cleanly with `all-features = true`.
 4. Configure crates.io Trusted Publishing for `nest-rs-paradedb` (matching `.github/workflows/release-plz.yml`) and keep `CARGO_REGISTRY_TOKEN` out of the workflow once trusted publishing is active.
 5. Let `release-plz` (`release-plz.toml`, `.github/workflows/release-plz.yml`) own `0.1.1` and later releases via Conventional Commits (`nest-rs-paradedb-v{{ version }}` tags).

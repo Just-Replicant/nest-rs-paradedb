@@ -31,7 +31,7 @@ sea-orm-paradedb = { version = "0.2", default-features = false, features = [
   "runtime",
   "vector",
 ] }
-sea-orm = { version = "2.0", default-features = false, features = [
+sea-orm = { version = "2", default-features = false, features = [
   "sqlx-postgres",
   "runtime-tokio",
   "macros",
@@ -46,14 +46,14 @@ sqlx = { version = "0.9", default-features = false, features = [
   "postgres",
   "tls-rustls-aws-lc-rs",
 ] }
-nest-rs-core = "=7.0.16"
-nest-rs-database = "=7.0.16"
-nest-rs-seaorm = { version = "=7.0.16", features = ["http"] }
-nest-rs-authz = "=7.0.16"
-nest-rs-http = { version = "=7.0.16", optional = true }
-nest-rs-graphql = { version = "=7.0.16", optional = true }
-nest-rs-health = { version = "=7.0.16", optional = true }
-async-graphql = { version = "=7.2", optional = true, default-features = false }
+nest-rs-core = "7"
+nest-rs-database = "7"
+nest-rs-seaorm = { version = "7", features = ["http"] }
+nest-rs-authz = "7"
+nest-rs-http = { version = "7", optional = true }
+nest-rs-graphql = { version = "7", optional = true }
+nest-rs-health = { version = "7", optional = true }
+async-graphql = { version = "7", optional = true, default-features = false }
 anyhow = { version = "1", optional = true }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -62,9 +62,9 @@ uuid = { version = "1", features = ["serde", "v7"] }
 
 [dev-dependencies]
 async-trait = "0.1"
-nest-rs-authn = "=7.0.16"
-nest-rs-guards = "=7.0.16"
-nest-rs-testing = { version = "=7.0.16", features = [
+nest-rs-authn = "7"
+nest-rs-guards = "7"
+nest-rs-testing = { version = "7", features = [
   "http",
   "orm",
   "authn",
@@ -73,7 +73,7 @@ nest-rs-testing = { version = "=7.0.16", features = [
   "graphql",
 ] }
 pgvector = "0.4"
-sea-orm-migration = "2.0"
+sea-orm-migration = "2"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
 [features]
@@ -92,7 +92,7 @@ unexpected_cfgs = { level = "warn", check-cfg = ['cfg(docsrs)'] }
 
 # Local development against a sibling sea-orm-paradedb checkout:
 # Prefer copying .cargo/config.toml.local.example to .cargo/config.toml so
-# Cargo.toml and Cargo.lock stay clean for CI and crates.io publishing.
+# Cargo.toml stays clean for CI and crates.io publishing.
 #
 # [patch.crates-io]
 # sea-orm-paradedb = { path = "../sea-orm-paradedb/crates/sea-orm-paradedb" }

@@ -10,7 +10,7 @@ description = "Complete runnable NestRS 7.0.16 + ParadeDB example app for nest-r
 [workspace]
 
 [dependencies]
-nest-rs = { version = "=7.0.16", features = [
+nest-rs = { version = "7", features = [
   "seaorm",
   "http",
   "authn",
@@ -24,7 +24,7 @@ sea-orm-paradedb = { version = "0.2", default-features = false, features = [
   "runtime",
   "vector",
 ] }
-sea-orm = { version = "2.0", default-features = false, features = [
+sea-orm = { version = "2", default-features = false, features = [
   "sqlx-postgres",
   "runtime-tokio",
   "macros",
@@ -34,7 +34,7 @@ sea-orm = { version = "2.0", default-features = false, features = [
   "postgres-array",
   "postgres-vector",
 ] }
-sea-orm-migration = "2.0"
+sea-orm-migration = "2"
 sqlx = { version = "0.9", default-features = false, features = [
   "runtime-tokio",
   "postgres",
@@ -49,7 +49,7 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 uuid = { version = "1", features = ["serde", "v7"] }
 
 [dev-dependencies]
-nest-rs-testing = { version = "=7.0.16", features = [
+nest-rs-testing = { version = "7", features = [
   "http",
   "orm",
   "authn",
