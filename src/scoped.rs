@@ -25,7 +25,7 @@ use sea_orm_paradedb::agg::{Agg, AggregateVisibility};
 use sea_orm_paradedb::hybrid::{DEFAULT_RRF_K, RrfBranch};
 use sea_orm_paradedb::indexing::VectorMetric;
 use sea_orm_paradedb::prelude::*;
-use sea_orm_paradedb::search::{self, MoreLikeThisOptions, SnippetOptions};
+use sea_orm_paradedb::search::{self, MoreLikeThisOptions, ScoreVisibility, SnippetOptions};
 use serde_json::Value as JsonValue;
 
 use crate::ambient::{
@@ -696,7 +696,7 @@ where
         }
 
         let tiebreak_col = self.tiebreakers.first().copied().unwrap_or(key);
-        select = select.pdb_order_by_score_desc_with_tiebreak(key, tiebreak_col)?;
+        select = select.pdb_order_by_score_desc_with_tiebreak(key, tiebreak_col, fetch_limit)?;
         for extra_tb in self.tiebreakers.iter().skip(1).copied() {
             select = nest_rs_seaorm::sea_orm::QueryOrder::order_by_asc(select, extra_tb);
         }
@@ -704,7 +704,7 @@ where
         select = select.pdb_limit(fetch_limit)?;
 
         if self.include_score {
-            select = select.pdb_select_score(key, SCORE_ALIAS)?;
+            select = select.pdb_select_score(key, SCORE_ALIAS, ScoreVisibility::PrivateIndex)?;
         }
         if let Some(snippet) = self.snippet {
             select = select.pdb_snippet_as(snippet.col, SNIPPET_ALIAS, snippet.opts)?;

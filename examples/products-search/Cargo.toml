@@ -19,10 +19,12 @@ nest-rs = { version = "7", features = [
   "graphql",
 ] }
 nest-rs-paradedb = { path = "../..", features = ["http", "graphql", "health"] }
-sea-orm-paradedb = { version = "0.2", default-features = false, features = [
+sea-orm-paradedb = { version = "0.3", default-features = false, features = [
   "migration",
   "runtime",
+  "runtime-tokio",
   "vector",
+  "macros",
 ] }
 sea-orm = { version = "2", default-features = false, features = [
   "sqlx-postgres",
