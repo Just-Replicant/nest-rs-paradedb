@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1](https://github.com/Just-Replicant/nest-rs-paradedb/compare/nest-rs-paradedb-v0.1.0...nest-rs-paradedb-v0.1.1) - 2026-12-29
+
+### Fixed
+
+- *(search)* adapt score ordering and visibility to sea-orm-paradedb 0.3
+
+### Other
+
+- *(plan)* replace the 0.1 blueprint with the 0.2.0 completion plan
+
 ## [0.1.0] - 2026-12-28
 
 ### Added
